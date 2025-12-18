@@ -1,0 +1,46 @@
+
+version: '3.9'
+services:
+  postgres:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_DB: dcp_signature
+      POSTGRES_USER: dcp_user
+      POSTGRES_PASSWORD: dcp_pass
+    ports:
+      - "5432:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+
+  api:
+    build: ./api
+    environment:
+      - DB_HOST=postgres
+      - DB_PORT=5432
+      - DB_NAME=dcp_signature
+      - DB_USER=dcp_user
+      - DB_PASSWORD=dcp_pass
+      - NODE_ENV=development
+    env_file:
+      - .env
+    depends_on:
+      - postgres
+    ports:
+      - "4000:4000"
+    volumes:
+      - ./api:/usr/src/app
+      - ./uploads:/usr/src/app/uploads
+
+  web:
+    build: ./web
+    env_file:
+      - .env
+    depends_on:
+      - api
+    ports:
+      - "5173:5173"
+    volumes:
+      - ./web:/usr/src/app
+
+volumes:
+  pgdata:

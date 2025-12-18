@@ -1,0 +1,22 @@
+
+name: CI
+on: [push]
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+      - name: Build API
+        run: |
+          cd api
+          npm ci
+          npm run build
+      - name: Build Web
+        run: |
+          cd web
+          npm ci
+          npm run build
